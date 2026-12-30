@@ -1,0 +1,28 @@
+SELECT
+    OrderID,
+    CustomerID,
+    OrderDate,
+    OrderStatus
+FROM ECOMMERCE_DW.RAW.ORDERS_DATE_FIX
+ORDER BY OrderID;
+
+UPDATE ECOMMERCE_DW.RAW.ORDERS AS target
+SET
+    OrderDate = TO_TIMESTAMP_NTZ(source.OrderDate)
+FROM ECOMMERCE_DW.RAW.ORDERS_DATE_FIX AS source
+WHERE target.OrderID = source.OrderID;
+
+SELECT
+    OrderID,
+    CustomerID,
+    OrderDate,
+    OrderStatus
+FROM ECOMMERCE_DW.RAW.ORDERS
+ORDER BY OrderID;
+
+SELECT
+    COUNT(*) AS TOTAL_ORDERS,
+    COUNT(OrderDate) AS VALID_DATES,
+    MIN(OrderDate) AS FIRST_ORDER,
+    MAX(OrderDate) AS LAST_ORDER
+FROM ECOMMERCE_DW.RAW.ORDERS;

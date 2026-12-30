@@ -1,0 +1,110 @@
+
+-- =====================================================
+-- PROJECT: E-COMMERCE DATA WAREHOUSE
+-- LAYER: ANALYTICS
+-- FILE: 13_CREATE_FACT_SALES
+-- PURPOSE: CREATE FACT TABLE
+-- =====================================================
+
+USE ROLE ACCOUNTADMIN;
+USE DATABASE ECOMMERCE_DW;
+USE SCHEMA ANALYTICS;
+
+
+-- 1. CREATE FACT_SALES
+
+CREATE TABLE FACT_SALES AS
+
+SELECT
+    oi.OrderItemID,
+    oi.OrderID,
+
+    dc.CustomerKey,
+    dp.ProductKey,
+    dd.DateKey,
+
+    o.OrderStatus,
+
+    oi.Quantity,
+    oi.UnitPrice,
+
+    oi.Quantity * oi.UnitPrice AS SalesAmount
+
+FROM ECOMMERCE_DW.STAGING.STG_ORDER_ITEMS oi
+
+INNER JOIN ECOMMERCE_DW.STAGING.STG_ORDERS o
+    ON oi.OrderID = o.OrderID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_CUSTOMERS dc
+    ON o.CustomerID = dc.CustomerID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_PRODUCTS dp
+    ON oi.ProductID = dp.ProductID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_DATE dd
+    ON TO_DATE(o.OrderDate) = dd.FullDate;
+
+
+-- 2. PREVIEW FACT_SALES
+
+SELECT *
+FROM FACT_SALES
+ORDER BY OrderItemID;
+
+
+-- 3. VALIDATE FACT_SALES
+
+SELECT
+    COUNT(*) AS TOTAL_ROWS,
+    COUNT(DISTINCT OrderItemID) AS UNIQUE_ORDER_ITEMS,
+    SUM(SalesAmount) AS TOTAL_SALES,
+    COUNT_IF(CustomerKey IS NULL) AS NULL_CUSTOMER_KEYS,
+    COUNT_IF(ProductKey IS NULL) AS NULL_PRODUCT_KEYS,
+    COUNT_IF(DateKey IS NULL) AS NULL_DATE_KEYS
+FROM FACT_SALES;
+USE ROLE ACCOUNTADMIN;
+
+CREATE TABLE ECOMMERCE_DW.ANALYTICS.FACT_SALES AS
+
+SELECT
+    oi.OrderItemID,
+    oi.OrderID,
+    dc.CustomerKey,
+    dp.ProductKey,
+    dd.DateKey,
+    o.OrderStatus,
+    oi.Quantity,
+    oi.UnitPrice,
+    oi.Quantity * oi.UnitPrice AS SalesAmount
+
+FROM ECOMMERCE_DW.STAGING.STG_ORDER_ITEMS oi
+
+INNER JOIN ECOMMERCE_DW.STAGING.STG_ORDERS o
+    ON oi.OrderID = o.OrderID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_CUSTOMERS dc
+    ON o.CustomerID = dc.CustomerID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_PRODUCTS dp
+    ON oi.ProductID = dp.ProductID
+
+INNER JOIN ECOMMERCE_DW.ANALYTICS.DIM_DATE dd
+    ON TO_DATE(o.OrderDate) = dd.FullDate;
+
+    -- 1. PREVIEW FACT_SALES
+
+SELECT *
+FROM ECOMMERCE_DW.ANALYTICS.FACT_SALES
+ORDER BY OrderItemID;
+
+
+-- 2. VALIDATE FACT_SALES
+
+SELECT
+    COUNT(*) AS TOTAL_ROWS,
+    COUNT(DISTINCT OrderItemID) AS UNIQUE_ORDER_ITEMS,
+    SUM(SalesAmount) AS TOTAL_SALES,
+    COUNT_IF(CustomerKey IS NULL) AS NULL_CUSTOMER_KEYS,
+    COUNT_IF(ProductKey IS NULL) AS NULL_PRODUCT_KEYS,
+    COUNT_IF(DateKey IS NULL) AS NULL_DATE_KEYS
+FROM ECOMMERCE_DW.ANALYTICS.FACT_SALES;
